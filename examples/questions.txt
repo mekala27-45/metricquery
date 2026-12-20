@@ -1,0 +1,6 @@
+revenue by region
+revenue by month
+revenue share by channel
+top 2 regions by revenue completed only
+orders by channel
+forecast revenue next month

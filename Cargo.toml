@@ -1,0 +1,14 @@
+[package]
+name = "metricquery"
+version = "0.1.0"
+edition = "2021"
+description = "Natural language to SQL dashboard in Rust with a semantic metric layer, governed query planning, chart selection, and verified results."
+license = "MIT"
+readme = "README.md"
+
+# No external crates on purpose: the JSON parser, CSV reader, planner,
+# SQL guard, and execution engine are built on the standard library so
+# builds stay reproducible offline.
+
+[profile.release]
+opt-level = 3

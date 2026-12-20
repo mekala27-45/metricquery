@@ -1,0 +1,47 @@
+{
+  "name": "orders_metrics",
+  "table": "orders",
+  "max_limit": 1000,
+  "columns": [
+    {"name": "order_id", "type": "int"},
+    {"name": "order_date", "type": "date"},
+    {"name": "region", "type": "text"},
+    {"name": "channel", "type": "text"},
+    {"name": "product", "type": "text"},
+    {"name": "status", "type": "text"},
+    {"name": "amount", "type": "float"},
+    {"name": "quantity", "type": "int"},
+    {"name": "customer_id", "type": "text"}
+  ],
+  "metrics": [
+    {"name": "revenue", "label": "Revenue", "aggregation": "sum", "column": "amount",
+     "synonyms": ["sales", "income"], "unit": "usd"},
+    {"name": "orders", "label": "Orders", "aggregation": "count", "column": "order_id",
+     "synonyms": ["order count", "number of orders"]},
+    {"name": "average_order_value", "label": "Average order value", "aggregation": "avg",
+     "column": "amount", "synonyms": ["aov"], "unit": "usd"},
+    {"name": "units_sold", "label": "Units sold", "aggregation": "sum", "column": "quantity",
+     "synonyms": ["units", "quantity sold"]},
+    {"name": "customers", "label": "Customers", "aggregation": "count_distinct",
+     "column": "customer_id", "synonyms": ["unique customers", "customer count"]},
+    {"name": "largest_order", "label": "Largest order", "aggregation": "max", "column": "amount",
+     "synonyms": ["biggest order"], "unit": "usd"}
+  ],
+  "dimensions": [
+    {"name": "region", "label": "Region", "column": "region", "synonyms": ["area"]},
+    {"name": "channel", "label": "Channel", "column": "channel", "synonyms": ["sales channel"]},
+    {"name": "product", "label": "Product", "column": "product", "synonyms": ["item"]},
+    {"name": "status", "label": "Status", "column": "status", "synonyms": ["order status"]},
+    {"name": "month", "label": "Month", "column": "order_date", "synonyms": ["monthly"],
+     "time_grain": "month"}
+  ],
+  "named_filters": [
+    {"name": "completed_only", "synonyms": ["completed only", "fulfilled only"],
+     "column": "status", "op": "=", "value": "completed"},
+    {"name": "online_only", "synonyms": ["online only"],
+     "column": "channel", "op": "=", "value": "online"},
+    {"name": "large_orders", "synonyms": ["large orders", "big orders"],
+     "column": "amount", "op": ">=", "value": 200}
+  ],
+  "allowed_joins": ["customers"]
+}
