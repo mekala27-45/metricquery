@@ -8,6 +8,17 @@ independent recomputation before it reaches a dashboard panel.
 
 Live demo: https://mekala27-45.github.io/metricquery/
 
+### Try a question
+
+In the [browser demo](https://mekala27-45.github.io/metricquery/), ask for
+`revenue share by channel`, then limit the chart to two channels. The
+denominator still includes every matching order. Inspect the SQL and
+the audit record, or try an unsupported forecast to see the refusal.
+
+The browser uses a local JavaScript implementation and 24 sample orders.
+Run `node --test web-tests/query.test.mjs` on Node 24 to check the builder
+against SQLite. The Rust CLI below runs the full planner and SQL guard.
+
 ## Why a semantic layer
 
 A dashboard question like "revenue by region" hides decisions: which

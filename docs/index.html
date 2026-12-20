@@ -1,164 +1,135 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="metricquery live demo. Natural language questions become governed SQL over a semantic metric layer.">
-<title>metricquery live demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>metricquery · Build a question</title>
+<meta name="description" content="Explore 24 sample orders with a visual question builder, a local result preview and governed SQL.">
 <style>
-  :root{
-    --ink:#102033; --muted:#5b6b7f; --paper:#f4f7fb; --card:#ffffff;
-    --navy:#0b1f3a; --indigo:#4f46e5; --cyan:#06b6d4; --teal:#14b8a6;
-    --amber:#f59e0b; --rose:#e11d48; --line:#dbe5f1;
-    --shadow:0 18px 45px rgba(15,42,78,.13); --shadow-sm:0 8px 24px rgba(15,42,78,.09);
-    --radius:22px;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:Inter,ui-sans-system,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:
-    radial-gradient(900px 480px at 12% -8%,rgba(6,182,212,.20),transparent 60%),
-    radial-gradient(820px 460px at 96% 4%,rgba(79,70,229,.16),transparent 58%),var(--paper);line-height:1.55}
-  a{color:var(--indigo);font-weight:700;text-underline-offset:3px}
-  a:hover{color:#3730a3}
-  :focus-visible{outline:3px solid rgba(6,182,212,.75);outline-offset:3px;border-radius:8px}
-  .hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(128deg,#07172e 0%,#123a73 42%,#4f46e5 78%,#0891b2 115%);padding:3.4rem 1.25rem 6.2rem}
-  .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;pointer-events:none}
-  .hero:before{width:420px;height:420px;right:-130px;top:-210px;background:radial-gradient(circle,rgba(103,232,249,.75),rgba(103,232,249,0) 68%)}
-  .hero:after{width:340px;height:340px;left:-120px;bottom:-220px;background:radial-gradient(circle,rgba(245,158,11,.62),rgba(245,158,11,0) 68%)}
-  .wrap{width:min(1120px,calc(100% - 2rem));margin-inline:auto;position:relative;z-index:1}
-  .eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.38rem .75rem;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:rgba(255,255,255,.12);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(8px)}
-  .eyebrow i{width:.55rem;height:.55rem;border-radius:50%;background:#5eead4;box-shadow:0 0 0 5px rgba(94,234,212,.18)}
-  h1{font-size:clamp(2.7rem,8vw,5.4rem);line-height:.95;letter-spacing:-.055em;margin:1rem 0 .8rem}
-  h1 span{background:linear-gradient(90deg,#67e8f9,#a5b4fc,#fcd34d);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lead{max-width:760px;font-size:clamp(1.05rem,2.4vw,1.35rem);color:#dbeafe;margin:0}
-  .badges{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.5rem}
-  .badge{padding:.42rem .72rem;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);font-size:.86rem;font-weight:700}
-  main{padding-bottom:3rem}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:-4.2rem;position:relative;z-index:2}
-  .stat,.card{background:rgba(255,255,255,.96);border:1px solid rgba(219,229,241,.9);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
-  .stat{padding:1.15rem 1.2rem;transition:transform .25s ease,box-shadow .25s ease;animation:rise .65s ease both}
-  .stat:nth-child(2){animation-delay:.06s}.stat:nth-child(3){animation-delay:.12s}.stat:nth-child(4){animation-delay:.18s}
-  .stat:hover,.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-  .stat b{display:block;font-size:1.85rem;line-height:1;letter-spacing:-.04em}
-  .stat span{display:block;color:var(--muted);font-size:.88rem;font-weight:700;margin-top:.42rem}
-  .stat small{display:block;color:#7c8da3;margin-top:.18rem}
-  .accent{width:2.35rem;height:.32rem;border-radius:999px;margin-bottom:.8rem;background:linear-gradient(90deg,var(--cyan),var(--indigo))}
-  .stat:nth-child(2) .accent{background:linear-gradient(90deg,var(--teal),var(--cyan))}
-  .stat:nth-child(3) .accent{background:linear-gradient(90deg,var(--amber),#f97316)}
-  .stat:nth-child(4) .accent{background:linear-gradient(90deg,var(--indigo),#db2777)}
-  .card{padding:clamp(1.15rem,3vw,1.7rem);margin-top:1.15rem;transition:transform .25s ease,box-shadow .25s ease}
-  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-  h2{font-size:clamp(1.3rem,3vw,1.75rem);line-height:1.15;letter-spacing:-.03em;margin:0}
-  h3{margin:0 0 .35rem;font-size:1.02rem}
-  .sub{color:var(--muted);margin:.35rem 0 0;max-width:820px}
-  .pill{flex:0 0 auto;padding:.36rem .68rem;border-radius:999px;background:#e0f2fe;color:#075985;font-size:.76rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
-  label{font-weight:850;display:block;margin-bottom:.5rem}
-  .ask{display:flex;gap:.65rem}
-  input{flex:1;min-width:0;padding:.92rem 1rem;border:1.5px solid #bfd0e4;border-radius:15px;background:#fbfdff;color:var(--ink);font:inherit;font-weight:650;transition:border-color .2s,box-shadow .2s}
-  input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(6,182,212,.16);outline:none}
-  button{font:inherit;cursor:pointer}
-  .primary{border:0;border-radius:15px;padding:.92rem 1.35rem;color:#fff;font-weight:900;background:linear-gradient(135deg,var(--indigo),#0891b2);box-shadow:0 12px 26px rgba(79,70,229,.28);transition:transform .18s,box-shadow .18s,filter .18s}
-  .primary:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 16px 32px rgba(79,70,229,.34)}
-  .primary:active{transform:translateY(0)}
-  .presets{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
-  .preset{border:1.5px solid #cbd9ea;background:#fff;color:#334155;border-radius:999px;padding:.5rem .78rem;font-weight:750;transition:all .18s ease}
-  .preset:hover{border-color:var(--cyan);color:#075985;transform:translateY(-1px)}
-  .preset.active{border-color:transparent;color:#fff;background:linear-gradient(135deg,#0f766e,#0891b2);box-shadow:0 9px 20px rgba(8,145,178,.25)}
-  .model{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.15rem;padding-top:1rem;border-top:1px dashed var(--line);color:var(--muted);font-size:.9rem}
-  .model b{color:var(--ink)}
-  .refused{border:1px solid #fecdd3;background:#fff1f2;color:#9f1239;border-radius:15px;padding:.9rem 1rem;font-weight:800}
-  .chart{display:grid;gap:.72rem;margin:1.1rem 0 1.35rem}
-  .bar-row{display:grid;grid-template-columns:92px 1fr 118px;align-items:center;gap:.75rem}
-  .bar-label{text-align:right;font-weight:800;color:#334155;overflow-wrap:anywhere}
-  .bar-track{height:1.45rem;background:linear-gradient(90deg,#e8eef7,#eef6ff);border:1px solid #dbe5f1;border-radius:999px;overflow:hidden}
-  .bar-fill{height:100%;min-width:4px;border-radius:999px;background:linear-gradient(90deg,#0891b2,#4f46e5 68%,#db2777);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:width .75s cubic-bezier(.22,1,.36,1)}
-  .bar-value{font-weight:850;color:#1e3a5f}
-  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
-  table{border-collapse:collapse;width:100%;min-width:420px;background:#fff}
-  th,td{padding:.78rem .95rem;text-align:left;border-bottom:1px solid #e6edf6}
-  th{background:#eef4fb;color:#33506f;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
-  tbody tr{transition:background .16s}tbody tr:hover{background:#f0f9ff}
-  tr:last-child td{border-bottom:0}td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:750}
-  .verify{display:flex;gap:.55rem;align-items:center;color:#0f766e;font-weight:800;margin:1rem 0 0}
-  .verify:before{content:"✓";display:grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:#ccfbf1;color:#0f766e}
-  .grid{display:grid;grid-template-columns:1.25fr .95fr;gap:1.15rem}
-  .grid .card{margin-top:1.15rem}
-  .code-card{background:linear-gradient(160deg,#0b1f3a,#172554);color:#e0f2fe;border-color:#1e3a5f}
-  .code-card .sub{color:#a9c3df}
-  .copy{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:.42rem .72rem;font-weight:850;transition:background .18s,transform .18s}
-  .copy:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
-  pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:1rem;border-radius:15px;background:rgba(2,12,27,.48);border:1px solid rgba(147,197,253,.22);font:600 .9rem/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .audit pre{background:#f8fafc;color:#334155;border-color:var(--line)}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
-  .step{padding:1.05rem;border-radius:18px;background:linear-gradient(160deg,#f8fbff,#eef6ff);border:1px solid var(--line)}
-  .step b{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;color:#fff;background:linear-gradient(135deg,var(--cyan),var(--indigo));margin-bottom:.7rem}
-  .step p{color:var(--muted);margin:0}
-  footer{padding:2rem 1.25rem 2.6rem;text-align:center;color:var(--muted)}
-  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-  @media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.grid,.steps{grid-template-columns:1fr}.hero{padding-top:2.5rem}}
-  @media(max-width:560px){.wrap{width:calc(100% - 1.25rem)}.stats{gap:.7rem}.stat{padding:1rem}.ask{flex-direction:column}.primary{width:100%}.bar-row{grid-template-columns:68px 1fr 86px;gap:.5rem;font-size:.9rem}.card-head{align-items:center}}
-  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{--ink:#202448;--paper:#fffdf6;--plum:#5832ad;--mint:#bef2dc;--lemon:#ffdf6d;--rule:#cbc9c6;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}
+main,header,footer{width:min(1180px,92%);margin:auto}
+header,footer,.row,.controls,.line,.brand{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:20px 0}
+.brand{font-size:24px;font-weight:850;letter-spacing:-1.3px;gap:8px}
+a{color:inherit;text-underline-offset:.25em}
+a:hover{color:var(--plum)}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{border:1px solid var(--ink);border-radius:6px;background:var(--paper);padding:7px 12px;font-weight:600}
+button:hover,select:hover{background:var(--mint)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #b63006;outline-offset:4px}
+.eyebrow{font:700 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.source{font-weight:600;font-size:14px}
+.builder{background:#f1edff;border:2px solid var(--ink);border-radius:18px;box-shadow:4px 5px var(--ink);padding:clamp(16px,3vw,38px)}
+h1,h2,p{margin:0}
+h1{font-size:16px}
+.sentence{margin:22px 0 26px;font:clamp(30px,4.2vw,57px)/1.25 Georgia,serif;letter-spacing:-.045em;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.26em;row-gap:.16em}
+.picker{display:inline-block;position:relative;background:var(--lemon);border-radius:6px;border-bottom:2px solid;max-width:100%;padding:0 .65em 0 .16em;overflow-wrap:anywhere}
+.picker:nth-of-type(2){background:var(--mint)}
+.picker:nth-of-type(3){background:#ffc8b6}
+.picker:after{content:"";position:absolute;top:40%;right:.25em;width:.16em;height:.16em;border:solid currentColor;border-width:0 .055em .055em 0;transform:rotate(45deg);pointer-events:none}
+.picker:hover{box-shadow:0 2px var(--ink)}
+.picker:focus-within{outline:3px solid var(--plum);outline-offset:3px}
+.picker select{position:absolute;inset:0;width:100%;height:100%;font:17px system-ui,sans-serif;opacity:0}
+.controls{font-size:14px;gap:12px 22px}
+.controls label{display:flex;align-items:center;gap:8px;max-width:100%}
+.controls select{min-width:0}
+.controls input{width:18px;height:18px;margin:0;accent-color:var(--plum)}
+.line{border-top:1px solid #c7c2db;margin-top:22px;padding-top:20px;gap:10px}
+#question{cursor:text;padding:11px 12px;flex:1 1 360px;background:white;border:1px solid #766f98;border-radius:6px;font:16px/1.4 var(--mono);min-width:0}
+#askBtn{background:var(--plum);color:white;border:0;padding:11px 18px}
+#askBtn:hover{background:var(--ink)}
+#presets{width:126px;max-width:100%;padding:10px 8px;font-size:14px}
+#hint{margin-top:10px;font-size:14px}
+.output{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(22px,4vw,60px);margin:44px 0 30px;align-items:start}
+.output section{min-width:0}
+h2{font:normal clamp(26px,3vw,40px)/1.2 Georgia,serif;letter-spacing:-.04em}
+#summary{font-size:14px;margin:10px 0 22px}
+#chart{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:9ch 1fr auto;align-items:center;gap:10px;font:15px var(--mono)}
+.track{background:#eae7f4;height:29px;border-radius:3px}
+.fill{height:100%;background:var(--plum);border-radius:3px}
+.bar:first-child .fill{background:#f9b548;border:1px solid var(--ink)}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+#total{font:64px Georgia,serif;letter-spacing:-.04em}
+#refusal{background:#ffe1d5;padding:16px;border-left:4px solid #c84517}
+#note{font-size:14px;margin:15px 0}
+details{border-top:1px solid var(--rule);margin-top:20px;padding-top:14px}
+summary{cursor:pointer;font-weight:650}
+#tableWrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+td,th{border-bottom:1px solid var(--rule);padding:7px;text-align:left}
+.code{background:var(--ink);color:var(--paper);border-radius:14px;padding:24px}
+.code button{color:var(--ink);font-size:14px}
+.code :focus-visible{outline-color:var(--lemon)}
+.code details{border-color:#606384}
+pre{font:15px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0 0}
+#sql b{color:var(--lemon)}
+#audit{font-size:14px}
+.about{border-block:1px solid var(--rule);padding:17px 0}
+.about p{max-width:78ch;margin:12px 0}
+footer{padding:18px 0 32px;font-size:14px}
+@media(max-width:840px){.output{grid-template-columns:1fr}.line label{width:100%}.line input{flex-basis:100%}}
+@media(max-width:520px){header{gap:6px}.brand{font-size:21px}.row{gap:8px}.builder,.code{padding:16px}.sentence{font-size:clamp(22px,7vw,30px)}.controls{gap:12px}#question{flex-basis:100%}.bar{font-size:13px;gap:6px}.line>*{width:100%}.output{margin-top:32px}#presets{font-size:13px}}
+@media(forced-colors:active){.fill,.track{border:2px solid CanvasText}.picker:focus-within{outline-color:Highlight}}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="eyebrow"><i></i> Semantic analytics in Rust</div>
-    <h1>metric<span>query</span></h1>
-    <p class="lead">Ask a plain question. Get a chart, a table, and governed SQL from a declared metric layer, with every result checked by independent recomputation.</p>
-    <div class="badges" aria-label="Project highlights">
-      <span class="badge">Governed SQL</span><span class="badge">Semantic metrics</span><span class="badge">Verified results</span><span class="badge">Hash-only audit</span>
-    </div>
-  </div>
+<header>
+  <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#202448"/><path d="M9 25V16M17 25V9M25 25V13" stroke="#bef2dc" stroke-width="4"/><path d="M22 22L31 31" stroke="#ffdf6d" stroke-width="4"/></svg>metricquery</div>
+  <a class="source" href="https://github.com/mekala27-45/metricquery">Rust source ↗</a>
 </header>
-<main class="wrap">
-  <section class="stats" aria-label="Demo statistics">
-    <article class="stat"><div class="accent"></div><b>24</b><span>Sample orders</span><small>January to June 2026</small></article>
-    <article class="stat"><div class="accent"></div><b id="matchedStat">24</b><span>Rows matched</span><small>After declared filters</small></article>
-    <article class="stat"><div class="accent"></div><b id="groupsStat">4</b><span>Result groups</span><small>Ready for chart and table</small></article>
-    <article class="stat"><div class="accent"></div><b id="statusStat">Verified</b><span>Answer status</span><small>Unsafe questions refused</small></article>
-  </section>
-
-  <section class="card" aria-labelledby="askTitle">
-    <div class="card-head"><div><h2 id="askTitle">Ask the metric layer</h2><p class="sub">Try a preset or write a question using one declared metric and at most one dimension.</p></div><span class="pill">Live demo</span></div>
-    <label for="question">Question</label>
-    <div class="ask">
-      <input id="question" type="text" value="revenue by region" autocomplete="off">
-      <button id="askBtn" class="primary" type="button">Run query</button>
+<main>
+  <noscript>This demo needs JavaScript to calculate results locally.</noscript>
+  <form class="builder" id="builder">
+    <div class="row"><h1 class="eyebrow">Build a question</h1><span>24 sample orders · Jan–Jun 2026</span></div>
+    <div class="sentence">
+      Show
+      <span class="picker"><span aria-hidden="true"></span><select id="metric" aria-label="Metric"></select></span>
+      <span class="picker"><span aria-hidden="true"></span><select id="dimension" aria-label="Group by"></select></span>
+      for
+      <span class="picker"><span aria-hidden="true"></span><select id="filter" aria-label="Order filter"></select></span>
     </div>
-    <div class="presets" id="presets" aria-label="Example questions"></div>
-    <div class="model"><span><b>Metrics:</b> revenue, orders, average order value, units sold, customers, largest order.</span><span><b>Dimensions:</b> region, channel, product, status, month.</span><span><b>Filters:</b> completed only, online only, large orders.</span></div>
-  </section>
-
-  <section class="card" aria-labelledby="panelTitle" aria-live="polite">
-    <div class="card-head"><div><h2 id="panelTitle">Result</h2><p class="sub">The chart and table come from the same verified result set.</p></div><span class="pill" id="chartKind">Bar chart</span></div>
-    <p id="refusal" class="refused" hidden></p>
-    <div id="chart" class="chart"></div>
-    <div id="tableWrap" class="table-wrap"></div>
-    <p class="verify" id="verifyNote"></p>
-  </section>
-
-  <div class="grid">
-    <section class="card code-card" aria-labelledby="sqlTitle">
-      <div class="card-head"><div><h2 id="sqlTitle">Governed SQL</h2><p class="sub">Only declared metrics, dimensions, filters, and limits can enter the plan.</p></div><button id="copySql" class="copy" type="button">Copy SQL</button></div>
-      <pre id="sql"></pre>
+    <div class="controls" id="controls">
+      <label>Sort <select id="sort"><option value="desc">Highest first</option><option value="asc">Lowest first</option><option value="time">Earliest month first</option></select></label>
+      <label>Results <select id="limit"><option value="">All groups</option></select></label>
+      <label><input type="checkbox" id="share"> Show share</label>
+    </div>
+    <div class="line">
+      <label for="question" class="eyebrow">Or type</label>
+      <input id="question" autocomplete="off" maxlength="320" aria-describedby="hint" value="revenue by region">
+      <button id="askBtn" type="submit">Run query ↵</button>
+      <select id="presets" aria-label="Try an example"><option value="">Examples</option></select>
+    </div>
+    <p id="hint">Pick a highlighted phrase for an instant preview. Press Enter to apply typed edits.</p>
+  </form>
+  <div class="output">
+    <section aria-labelledby="panelTitle">
+      <h2 id="panelTitle">Results</h2>
+      <p id="summary" role="status"></p>
+      <p id="refusal" role="alert" hidden></p>
+      <div id="chart"></div>
+      <p id="note"></p>
+      <details id="table"><summary>Result table</summary><div id="tableWrap"></div></details>
     </section>
-    <section class="card audit" aria-labelledby="auditTitle">
-      <div class="card-head"><div><h2 id="auditTitle">Audit note</h2><p class="sub">Hashes and counts are stored. Raw questions, filter values, and data values stay out.</p></div></div>
-      <pre id="audit"></pre>
+    <section class="code" aria-labelledby="sqlTitle">
+      <div class="row"><h2 id="sqlTitle" class="eyebrow">Governed SQL</h2><button id="copySql" type="button">Copy SQL</button></div>
+      <pre id="sql"></pre>
+      <details id="trail"><summary>Audit record</summary><pre id="audit"></pre></details>
     </section>
   </div>
-
-  <section class="card" aria-labelledby="howTitle">
-    <h2 id="howTitle">How the answer stays trustworthy</h2>
-    <div class="steps">
-      <article class="step"><b>1</b><h3>Plan against the model</h3><p>Questions map to declared metrics and dimensions. Ambiguous or unsupported asks stop early.</p></article>
-      <article class="step"><b>2</b><h3>Guard the SQL</h3><p>Writes, comments, outside joins, external reads, and undeclared identifiers are blocked.</p></article>
-      <article class="step"><b>3</b><h3>Verify the result</h3><p>An independent recomputation checks the grouped answer before it is presented.</p></article>
-    </div>
-  </section>
+  <details class="about">
+    <summary>How does this preview work?</summary>
+    <p>The browser calculates results in JavaScript over 24 bundled orders. It shows the SQL equivalent for inspection. To run the Rust planner, SQL guard and verifier, follow the instructions on GitHub.</p>
+    <p>Choose one metric and up to one grouping. You can combine filters such as “online only” and “completed only” by typing them together. Large orders have an amount of at least 200. Limits range from 1 to 1,000.</p>
+    <p>Each value is checked against a second calculation on the sample rows. The audit record includes question and SQL fingerprints, model names and counts. All calculations stay in this tab.</p>
+  </details>
 </main>
-<footer>Built by Ajay Mekala. Explore the code at <a href="https://github.com/mekala27-45/metricquery">github.com/mekala27-45/metricquery</a>.</footer>
+<footer><span>Built by Ajay Mekala</span><a href="https://github.com/mekala27-45/metricquery/blob/main/examples/model.json">View metric definitions ↗</a></footer>
 <script>
 "use strict";
 const ORDERS = [
@@ -231,58 +202,85 @@ function hashText(text) {
 }
 function fmt(n) { return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, "").replace(/\.$/, ""); }
 
+
+// Both input methods go through this vocabulary before any SQL is produced.
+const FILTERS = [
+  ...NAMED_FILTERS.map((f,i) => ({...f,label:["completed orders","online orders","large orders"][i]})),
+  ...DIMENSIONS.filter(d => !d.time).flatMap(d =>
+    [...new Set(ORDERS.map(row => row[d.column]))].map(value => ({
+      name: d.name + "_" + value, phrases: [value],
+      label: d.name + " · " + value,
+      test: row => row[d.column] === value,
+      sql: d.column + " = '" + value + "'"
+    })))
+];
 function plan(question) {
-  let text = normalize(question);
-  if (!text) return { refusal: "unsupported: empty question" };
-  for (const w of ["delete", "drop table", "insert", "update", "truncate"]) {
-    if (hasPhrase(text, w)) return { refusal: "unsafe: question asks for a write or schema change: " + w };
+  let text = normalize(question.replace(/[?.!]+\s*$/, ""));
+  if (!text) return {refusal:"Enter a question first."};
+  if (/[^a-z0-9\s?,]/i.test(question.trim().replace(/[.!]$/, "")) ||
+      /\b(delete|drop|insert|update|alter|truncate|select|join|union|create|attach)\b/.test(text)) {
+    return {refusal:"Use plain words only. SQL, punctuation operators and write requests are blocked."};
   }
-  for (const w of ["forecast", "predict", "why", "median", "percentile", "next month"]) {
-    if (hasPhrase(text, w)) return { refusal: "unsupported: question needs analysis outside the metric layer: " + w };
+  if (/\b(forecast|predict|why|median|percentile|next month)\b/.test(text)) {
+    return {refusal:"The model can summarize existing orders. Try “revenue by month” to explore the available dates."};
   }
-  const filters = [];
-  for (const f of NAMED_FILTERS) {
-    for (const p of f.phrases) {
-      if (hasPhrase(text, p)) { filters.push(f); text = dropPhrase(text, p); break; }
-    }
+  function extract(items) {
+    return items.filter(item => {
+      const phrase = item.phrases.find(p => hasPhrase(text,p));
+      if (!phrase) return false;
+      text = dropPhrase(text,phrase);
+      return true;
+    });
   }
-  const metrics = [];
-  for (const m of METRICS) {
-    for (const p of m.phrases) {
-      if (hasPhrase(text, p)) { metrics.push(m); text = dropPhrase(text, p); break; }
-    }
+  const filters = extract(FILTERS);
+  const dimensions = extract(DIMENSIONS);
+  const metrics = extract(METRICS);
+  if (metrics.length !== 1) return {refusal:metrics.length ? "Choose a single metric to resolve the ambiguity." : "Choose a known metric like revenue or orders."};
+  if (dimensions.length > 1) return {refusal:"Choose just one grouping, such as region or channel."};
+  const dimension = dimensions[0] || null;
+  const share = /\b(share|percentage|percent)\b/.test(text);
+  const order = text.match(/\b(top|bottom|lowest|smallest|highest)(?: (\d+))?\b/);
+  const limit = order?.[2] ? Number(order[2]) : null;
+  if (limit !== null && !(limit >= 1 && limit <= 1000)) return {refusal:"Use a limit between 1 and 1,000."};
+  if (!dimension && (share || order)) return {refusal:"Choose a grouping before requesting a share or ranking."};
+  if (order) text = dropPhrase(text,order[0]);
+  const sort = order ? (["bottom","lowest","smallest"].includes(order[1]) ? "asc" : "desc") : dimension?.time ? "time" : "desc";
+  const unknown = text.replace(/\b(the|show|me|what|is|are|by|for|and|in|of|per|share|percentage|percent|total|with|from|all|overall)\b/g,"").trim();
+  if (unknown) return {refusal:"Part of the question is outside the model. Choose an example or use the highlighted controls."};
+  return {metric:metrics[0],dimension,filters,share,limit,sort};
+}
+
+function compose(p) {
+  const parts = [];
+  if (p.dimension && p.sort !== "time" && (p.limit || p.sort === "asc" || p.dimension.time)) {
+    parts.push(p.sort === "asc" ? "bottom" : "top");
+    if (p.limit) parts.push(p.limit);
   }
-  if (metrics.length === 0) return { refusal: "unsupported: no declared metric matches the question" };
-  if (metrics.length > 1) return { refusal: "ambiguous: question names more than one metric: " + metrics.map(m => m.name).join(", ") };
-  const dims = [];
-  for (const d of DIMENSIONS) {
-    for (const p of d.phrases) {
-      if (hasPhrase(text, p)) { dims.push(d); text = dropPhrase(text, p); break; }
-    }
+  parts.push(p.metric.label.toLowerCase());
+  if (p.share) parts.push("share");
+  if (p.dimension) parts.push("by",p.dimension.name);
+  for (const filter of p.filters) parts.push(filter.phrases[0]);
+  return parts.join(" ");
+}
+
+function sqlFor({metric:m,dimension:d,filters,share,limit,sort}) {
+  const agg = m.agg === "COUNT_DISTINCT" ? "COUNT(DISTINCT " + m.column + ")" : m.agg + "(" + m.column + ")";
+  const columns = [];
+  if (d) columns.push(d.time ? "substr(order_date, 1, 7) AS month" : d.column);
+  columns.push(agg + " AS " + m.name);
+  if (share) columns.push(agg + " * 1.0 / SUM(" + agg + ") OVER () AS " + m.name + "_share");
+  const sql = ["SELECT " + columns.join(",\n       "), "FROM orders"];
+  if (filters.length) sql.push("WHERE " + filters.map(f => f.sql).join("\n  AND "));
+  if (d) {
+    sql.push("GROUP BY " + d.name);
+    sql.push("ORDER BY " + (sort === "time" ? "month ASC" : m.name + (sort === "asc" ? " ASC" : " DESC") + ", " + d.name + " ASC"));
   }
-  if (dims.length > 1) return { refusal: "ambiguous: question names more than one dimension: " + dims.map(d => d.name).join(", ") };
-  const share = hasPhrase(text, "share") || hasPhrase(text, "percentage") || hasPhrase(text, "percent");
-  if (share && dims.length === 0) return { refusal: "unsupported: share needs a dimension to split by" };
-  let limit = null;
-  const words = text.split(" ");
-  for (let i = 0; i + 1 < words.length; i++) {
-    if (words[i] === "top" && /^\d+$/.test(words[i + 1])) limit = parseInt(words[i + 1], 10);
-  }
-  const asc = hasPhrase(text, "lowest") || hasPhrase(text, "smallest") || hasPhrase(text, "bottom");
-  const valueFilters = [];
-  for (const d of DIMENSIONS) {
-    if (d.time || (dims[0] && dims[0].name === d.name)) continue;
-    const values = [...new Set(ORDERS.map(r => String(r[d.column]).toLowerCase()))];
-    for (const v of values) {
-      if (hasPhrase(text, v)) {
-        valueFilters.push({ name: d.name + "_value", test: r => String(r[d.column]).toLowerCase() === v, sql: d.column + " = '" + v + "'" });
-      }
-    }
-  }
-  return { metric: metrics[0], dimension: dims[0] || null, filters: filters.concat(valueFilters), share, limit, asc };
+  if (limit) sql.push("LIMIT " + limit);
+  return sql.join("\n");
 }
 
 function aggregate(metric, rows) {
+  if (!rows.length && !metric.agg.startsWith("COUNT")) return null;
   if (metric.agg === "COUNT") return rows.length;
   if (metric.agg === "COUNT_DISTINCT") return new Set(rows.map(r => r[metric.column])).size;
   const values = rows.map(r => r[metric.column]);
@@ -292,163 +290,206 @@ function aggregate(metric, rows) {
   return 0;
 }
 
-function run(question) {
-  const p = plan(question);
-  const title = document.getElementById("panelTitle");
-  const refusalEl = document.getElementById("refusal");
-  const chartEl = document.getElementById("chart");
-  const tableWrap = document.getElementById("tableWrap");
-  const sqlEl = document.getElementById("sql");
-  const auditEl = document.getElementById("audit");
-  const verifyEl = document.getElementById("verifyNote");
-  const chartKindEl = document.getElementById("chartKind");
-  const matchedEl = document.getElementById("matchedStat");
-  const groupsEl = document.getElementById("groupsStat");
-  const statusEl = document.getElementById("statusStat");
-  chartEl.textContent = "";
-  tableWrap.textContent = "";
-  if (p.refusal) {
-    title.textContent = "Refused question";
-    refusalEl.hidden = false;
-    refusalEl.textContent = "Refused (" + p.refusal + ")";
-    chartKindEl.textContent = "Guarded";
-    matchedEl.textContent = "0";
-    groupsEl.textContent = "0";
-    statusEl.textContent = "Refused";
-    sqlEl.textContent = "No SQL planned. Refused questions never reach the guard or the engine.";
-    verifyEl.textContent = "";
-    auditEl.textContent = JSON.stringify({ question_hash: hashText(question), sql_hash: null, metric: null, dimension: null, rows_scanned: ORDERS.length, rows_matched: 0, groups: 0, verified: false, refusal: p.refusal }, null, 2);
-    return;
+// Recheck each group's size and metric by scanning the fixture directly.
+function check(p, result) {
+  const values = [];
+  for (const row of ORDERS) {
+    if (p.filters.some(f => !f.test(row))) continue;
+    if (p.dimension) {
+      const value = row[p.dimension.column];
+      if (p.dimension.time ? !value.startsWith(result.group + "-") : value !== result.group) continue;
+    }
+    values.push(row[p.metric.column]);
   }
-  refusalEl.textContent = "";
-  refusalEl.hidden = true;
-  const matched = ORDERS.filter(r => p.filters.every(f => f.test(r)));
+  if (values.length !== result.count) return false;
+  let expected = null;
+  if (p.metric.agg === "COUNT") expected = values.length;
+  else if (p.metric.agg === "COUNT_DISTINCT") expected = values.filter((v,i) => values.indexOf(v) === i).length;
+  else if (values.length) {
+    let sum = 0, max = -Infinity;
+    for (const v of values) { sum += v; max = Math.max(v,max); }
+    expected = p.metric.agg === "MAX" ? max : p.metric.agg === "AVG" ? sum / values.length : sum;
+  }
+  return expected === result.value;
+}
+
+function evaluate(question) {
+  const p = plan(question);
+  const audit = {question_hash:hashText(question),sql_hash:null,metric:null,dimension:null,rows_scanned:0,rows_matched:0,groups:0,verified:false,refusal:p.refusal || null};
+  if (p.refusal) return {p,audit};
+  const matched = ORDERS.filter(row => p.filters.every(f => f.test(row)));
   const groups = new Map();
+  const d = p.dimension;
+  if (!d) groups.set("overall",[]);
   for (const row of matched) {
-    const key = p.dimension ? (p.dimension.time ? row[p.dimension.column].slice(0, 7) : String(row[p.dimension.column])) : "all";
-    if (!groups.has(key)) groups.set(key, []);
+    const key = !d ? "overall" : d.time ? row.order_date.slice(0,7) : row[d.column];
+    if (!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(row);
   }
-  if (groups.size === 0 && !p.dimension) groups.set("all", []);
-  let rows = [...groups.entries()].map(([group, rs]) => ({ group, value: aggregate(p.metric, rs), count: rs.length }));
-  const total = rows.reduce((a, r) => a + r.value, 0);
-  if (p.dimension && p.dimension.time) rows.sort((a, b) => a.group.localeCompare(b.group));
-  else if (p.dimension) rows.sort((a, b) => (p.asc ? a.value - b.value : b.value - a.value) || a.group.localeCompare(b.group));
-  if (p.limit) rows = rows.slice(0, p.limit);
-
-  const aggSql = p.metric.agg === "COUNT_DISTINCT" ? "COUNT(DISTINCT " + p.metric.column + ")" : p.metric.agg + "(" + p.metric.column + ")";
-  const selectParts = [];
-  if (p.dimension) selectParts.push(p.dimension.time ? "substr(" + p.dimension.column + ", 1, 7) AS " + p.dimension.name : p.dimension.column);
-  selectParts.push(aggSql + " AS " + p.metric.name);
-  if (p.share) selectParts.push(aggSql + " * 1.0 / SUM(" + aggSql + ") OVER () AS " + p.metric.name + "_share");
-  let sql = "SELECT " + selectParts.join(", ") + " FROM orders";
-  if (p.filters.length) sql += " WHERE " + p.filters.map(f => f.sql).join(" AND ");
-  if (p.dimension) {
-    sql += " GROUP BY " + p.dimension.name;
-    sql += p.dimension.time ? " ORDER BY " + p.dimension.name + " ASC" : " ORDER BY " + p.metric.name + (p.asc ? " ASC" : " DESC");
+  let rows = Array.from(groups, ([group,rs]) => ({group,value:aggregate(p.metric,rs),count:rs.length}));
+  const total = rows.reduce((sum,row) => sum + row.value,0);
+  const verified = rows.every(row => check(p,row)) && rows.reduce((sum,row) => sum + row.count,0) === matched.length;
+  if (!verified) {
+    audit.refusal = "The sample calculation could not be verified.";
+    return {p:{refusal:audit.refusal},audit};
   }
-  if (p.limit) sql += " LIMIT " + p.limit;
+  rows.sort((a,b) => (p.sort === "time" ? 0 : p.sort === "asc" ? a.value - b.value : b.value - a.value) || a.group.localeCompare(b.group));
+  if (p.limit) rows = rows.slice(0,p.limit);
+  const sql = sqlFor(p);
+  Object.assign(audit,{sql_hash:hashText(sql),metric:p.metric.name,dimension:d?.name || null,rows_scanned:ORDERS.length,rows_matched:matched.length,groups:rows.length,verified});
+  return {p,rows,total,sql,audit};
+}
 
-  const chartKind = !p.dimension ? "kpi" : p.dimension.time ? "line" : p.share && rows.length <= 6 ? "donut" : rows.length <= 12 ? "bar" : "table";
-  title.textContent = p.metric.label + (p.dimension ? " by " + p.dimension.label : "");
-  chartKindEl.textContent = chartKind.toUpperCase() + " chart";
-  matchedEl.textContent = String(matched.length);
-  groupsEl.textContent = String(rows.length);
-  statusEl.textContent = "Verified";
-  sqlEl.textContent = sql;
-  verifyEl.textContent = "Verified by independent recomputation over " + matched.length + " of " + ORDERS.length + " rows matched.";
-  auditEl.textContent = JSON.stringify({ question_hash: hashText(question), sql_hash: hashText(sql), metric: p.metric.name, dimension: p.dimension ? p.dimension.name : null, rows_scanned: ORDERS.length, rows_matched: matched.length, groups: rows.length, verified: true, refusal: null }, null, 2);
-
-  const max = Math.max(...rows.map(r => r.value), 1);
-  for (const row of rows) {
-    const line = document.createElement("div");
-    line.className = "bar-row";
-    const label = document.createElement("span");
-    label.className = "bar-label";
-    label.textContent = row.group;
-    const track = document.createElement("div");
-    track.className = "bar-track";
-    const fill = document.createElement("div");
-    fill.className = "bar-fill";
-    fill.style.width = "0%";
-    fill.dataset.width = Math.max(2, (row.value / max) * 100) + "%";
-    track.appendChild(fill);
-    const value = document.createElement("span");
-    value.className = "bar-value";
-    value.textContent = fmt(row.value) + (p.share && total ? " (" + (row.value / total * 100).toFixed(1) + "%)" : "");
-    line.append(label, track, value);
-    chartEl.appendChild(line);
+function start() {
+  const $ = id => document.getElementById(id);
+  const el = (tag,text,cls) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  function option(id,label,value) { $(id).add(new Option(label,value)); }
+  METRICS.forEach(m => option("metric",m.label.toLowerCase(),m.name));
+  option("dimension","overall","");
+  DIMENSIONS.forEach(d => option("dimension","by " + d.name,d.name));
+  option("filter","all orders","");
+  FILTERS.forEach(f => option("filter",f.label,f.name));
+  PRESETS.forEach((q,i) => option("presets","0" + (i+1) + " · " + q,q));
+  for (let i=1;i<=6;i++) option("limit","First " + i,String(i));
+  let currentFilters = [];
+  function sync(p) {
+    $("metric").value = p.metric.name;
+    $("dimension").value = p.dimension?.name || "";
+    currentFilters = p.filters;
+    $("filter").querySelector('[value="combined"]')?.remove();
+    if (p.filters.length > 1) option("filter",p.filters.map(f => f.label).join(" + "),"combined");
+    $("filter").value = p.filters.length > 1 ? "combined" : p.filters[0]?.name || "";
+    for (const id of ["metric","dimension","filter"]) {
+      const node = $(id);
+      node.previousElementSibling.textContent = node.selectedOptions[0].text;
+    }
+    $("controls").hidden = !p.dimension;
+    $("sort").options[2].disabled = !p.dimension?.time;
+    $("sort").value = p.sort;
+    $("limit").disabled = p.sort === "time";
+    if (p.limit > 6 && !Array.from($("limit").options).some(o => o.value === String(p.limit))) {
+      option("limit","First " + p.limit,String(p.limit));
+    }
+    $("limit").value = p.limit || "";
+    $("share").checked = p.share;
   }
-  requestAnimationFrame(() => {
-    for (const fill of chartEl.querySelectorAll(".bar-fill")) fill.style.width = fill.dataset.width;
+
+  function build(event) {
+    const dimension = DIMENSIONS.find(d => d.name === $("dimension").value);
+    let sort = $("sort").value;
+    if (event.target.id === "dimension") {
+      if (dimension?.time) sort = "time";
+      else if (sort === "time") sort = "desc";
+    }
+    const filters = $("filter").value === "combined" ? currentFilters : FILTERS.filter(f => f.name === $("filter").value);
+    const p = {
+      metric: METRICS.find(m => m.name === $("metric").value),dimension,filters,sort,
+      share: Boolean(dimension && $("share").checked),
+      limit: dimension && sort !== "time" ? $("limit").value : ""
+    };
+    run(compose(p));
+  }
+
+  function results({p,rows,total}) {
+    const table = el("table","");
+    const heading = el("tr","");
+    for (const title of [p.dimension?.label || "Group",p.metric.label,...(p.share ? ["Share"] : []),"Orders"]) {
+      const cell = el("th",title,heading.children.length ? "num" : "");
+      cell.scope = "col";
+      heading.append(cell);
+    }
+    table.append(heading);
+    const max = Math.max(...rows.map(r => r.value),1);
+    if (!rows.length) $("chart").textContent = "No groups matched these filters.";
+    for (const row of rows) {
+      const value = row.value === null ? "NULL" : fmt(row.value);
+      const share = total ? (row.value / total * 100).toFixed(1) + "%" : "—";
+      if (p.dimension) {
+        const line = el("div","","bar");
+        const track = el("div","","track");
+        const fill = el("div","","fill");
+        fill.style.width = row.value / max * 100 + "%";
+        track.append(fill);
+        line.append(el("span",row.group),track,el("strong",value + (p.share ? " · " + share : ""),"num"));
+        $("chart").append(line);
+      } else {
+        const result = el("div",row.value === null ? "No matches" : value);
+        result.id = "total";
+        $("chart").append(result);
+      }
+      const tr = el("tr","");
+      tr.append(el("td",row.group),el("td",value,"num"));
+      if (p.share) tr.append(el("td",share,"num"));
+      tr.append(el("td",row.count,"num"));
+      table.append(tr);
+    }
+    $("tableWrap").append(table);
+    $("note").textContent = p.share ? "Share divides each value by the sum of all group values before limiting results." :
+      p.sort === "time" ? "Choose highest or lowest first to rank and limit months." : "";
+  }
+
+  function clearPreview() {
+    for (const id of ["chart","tableWrap","sql","audit","note","summary"]) $(id).replaceChildren();
+    $("refusal").hidden = $("table").hidden = $("trail").hidden = true;
+    $("copySql").disabled = true;
+  }
+  function run(question) {
+    clearPreview();
+    $("question").value = question;
+    $("presets").value = "";
+    const answer = evaluate(question);
+    const {p,audit,sql} = answer;
+    $("question").setAttribute("aria-invalid",String(Boolean(p.refusal)));
+    $("trail").hidden = false;
+    $("audit").textContent = JSON.stringify(audit,null,2);
+    if (p.refusal) {
+      $("panelTitle").textContent = "Question refused";
+      $("summary").textContent = "No SQL generated. The builder keeps your last valid question.";
+      $("refusal").hidden = false;
+      $("refusal").textContent = p.refusal;
+      $("sql").textContent = "No query planned.";
+      return;
+    }
+    sync(p);
+    $("table").hidden = $("copySql").disabled = false;
+    $("panelTitle").textContent = p.metric.label + (p.dimension ? " by " + p.dimension.name : "");
+    $("summary").textContent = audit.rows_matched + " of 24 orders matched · " + audit.groups +
+      (audit.groups === 1 ? " result" : " results") + " · Checked locally";
+    for (const [i,part] of sql.split(/\b(SELECT|FROM|WHERE|GROUP BY|ORDER BY|LIMIT|AS|AND|OVER|ASC|DESC)\b/g).entries()) {
+      $("sql").append(i%2 ? el("b",part) : part);
+    }
+    results(answer);
+  }
+
+  for (const id of ["metric","dimension","filter","sort","limit","share"]) $(id).addEventListener("change",build);
+  $("builder").addEventListener("submit",event => { event.preventDefault(); run($("question").value); });
+  $("presets").addEventListener("change",event => { if (event.target.value) run(event.target.value); });
+  $("question").addEventListener("input",() => {
+    clearPreview();
+    $("question").removeAttribute("aria-invalid");
+    $("panelTitle").textContent = "Editing question";
+    $("summary").textContent = "Run your edit to update the builder and results.";
   });
-
-  const table = document.createElement("table");
-  const head = document.createElement("tr");
-  for (const text of [p.dimension ? p.dimension.name : "value", p.metric.name, "rows"]) {
-    const th = document.createElement("th");
-    th.textContent = text;
-    head.appendChild(th);
-  }
-  table.appendChild(head);
-  for (const row of rows) {
-    const tr = document.createElement("tr");
-    const g = document.createElement("td");
-    g.textContent = row.group;
-    const v = document.createElement("td");
-    v.className = "num";
-    v.textContent = fmt(row.value) + (p.share && total ? " (" + (row.value / total * 100).toFixed(1) + "%)" : "");
-    const c = document.createElement("td");
-    c.className = "num";
-    c.textContent = String(row.count);
-    tr.append(g, v, c);
-    table.appendChild(tr);
-  }
-  tableWrap.appendChild(table);
-}
-
-const presetsEl = document.getElementById("presets");
-for (const preset of PRESETS) {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "preset";
-  btn.textContent = preset;
-  btn.setAttribute("aria-pressed", "false");
-  btn.addEventListener("click", () => {
-    document.getElementById("question").value = preset;
-    markPreset(preset);
-    run(preset);
+  $("copySql").addEventListener("click",async event => {
+    const button = event.currentTarget;
+    try {
+      await navigator.clipboard.writeText($("sql").textContent);
+      button.textContent = "Copied";
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren($("sql"));
+      button.textContent = "SQL selected";
+    }
+    setTimeout(() => { button.textContent = "Copy SQL"; },1600);
   });
-  presetsEl.appendChild(btn);
+  run($("question").value);
 }
-function markPreset(value) {
-  for (const btn of presetsEl.querySelectorAll(".preset")) {
-    const active = btn.textContent === value;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-pressed", String(active));
-  }
-}
-function ask() {
-  const value = document.getElementById("question").value;
-  markPreset(value.trim().toLowerCase());
-  run(value);
-}
-document.getElementById("askBtn").addEventListener("click", ask);
-document.getElementById("question").addEventListener("keydown", event => {
-  if (event.key === "Enter") ask();
-});
-document.getElementById("copySql").addEventListener("click", async event => {
-  const button = event.currentTarget;
-  try {
-    await navigator.clipboard.writeText(document.getElementById("sql").textContent);
-    button.textContent = "Copied";
-  } catch {
-    button.textContent = "Select SQL";
-  }
-  setTimeout(() => { button.textContent = "Copy SQL"; }, 1600);
-});
-markPreset("revenue by region");
-run("revenue by region");
+if (typeof document !== "undefined") start();
 </script>
 </body>
 </html>
